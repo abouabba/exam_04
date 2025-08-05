@@ -1,24 +1,3 @@
-/*
- * EJERCICIO: FT_POPEN
- * 
- * DESCRIPCIÓN:
- * Implementar una versión simplificada de popen() que ejecute comandos
- * y retorne un file descriptor conectado a su entrada o salida.
- * 
- * CONCEPTOS CLAVE:
- * 1. PIPES: Comunicación entre procesos
- * 2. FORK: Crear proceso hijo
- * 3. EXEC: Reemplazar imagen del proceso
- * 4. DUP2: Redirigir file descriptors
- * 5. FILE DESCRIPTORS: Gestión de descriptores de archivo
- * 
- * ALGORITMO:
- * 1. Crear pipe para comunicación
- * 2. Fork para crear proceso hijo
- * 3. En hijo: redirigir stdin/stdout y ejecutar comando
- * 4. En padre: retornar extremo apropiado del pipe
- */
-
 #include <unistd.h>
 #include <stdlib.h>
 # include "header.h"
@@ -240,7 +219,6 @@ char	*ft_strjoin(char *s1, char *s2)
 	return (free(s1), s_everyone);
 }
 
-
 // int main()
 // {
 //     int  fd;
@@ -319,75 +297,4 @@ char	*ft_strjoin(char *s1, char *s2)
  * close(fds[0])        |              |         close(fds[0])
  *                      |              |         close(fds[1])
  *                      |              |         dup2(fds[0], STDIN)
- */
-
-/*
- * GESTIÓN DE ERRORES Y RECURSOS:
- * 
- * 1. VALIDACIÓN DE PARÁMETROS:
- *    - Verificar que file y argv no sean NULL
- *    - Verificar que type sea 'r' o 'w'
- * 
- * 2. MANEJO DE ERRORES DE SISTEMA:
- *    - pipe() puede fallar (no hay descriptores disponibles)
- *    - fork() puede fallar (no hay memoria/procesos)
- *    - dup2() puede fallar (descriptor inválido)
- *    - execvp() puede fallar (comando no encontrado)
- * 
- * 3. GESTIÓN DE FILE DESCRIPTORS:
- *    - CRUCIAL cerrar descriptores no necesarios
- *    - Evitar leaks de descriptores
- *    - Cerrar en orden correcto para evitar deadlocks
- * 
- * 4. PROCESOS ZOMBIE:
- *    - Esta implementación no maneja wait()
- *    - En implementación completa, necesitaríamos ft_pclose()
- *    - Almacenar PIDs para hacer wait() posteriormente
- */
-
-/*
- * DIFERENCIAS CON POPEN() ESTÁNDAR:
- * 
- * 1. INTERFACE SIMPLIFICADA:
- *    - popen() usa string de comando, ft_popen() usa argv[]
- *    - popen() retorna FILE*, ft_popen() retorna int (fd)
- * 
- * 2. SIN SHELL:
- *    - popen() ejecuta comando a través de /bin/sh
- *    - ft_popen() ejecuta directamente con execvp()
- *    - Más seguro (no injection), pero menos flexible
- * 
- * 3. SIN CLEANUP AUTOMÁTICO:
- *    - popen() se empareja con pclose()
- *    - ft_popen() requiere close() manual del fd
- *    - No maneja automáticamente procesos zombie
- */
-
-/*
- * PUNTOS CLAVE PARA EL EXAMEN:
- * 
- * 1. CONCEPTO DE PIPE:
- *    - Comunicación unidireccional entre procesos
- *    - write end → read end
- *    - pipe() crea ambos extremos
- * 
- * 2. REDIRECCIÓN CON DUP2:
- *    - dup2(oldfd, newfd) hace que newfd sea copia de oldfd
- *    - dup2(pipe_fd, STDOUT_FILENO) redirige stdout al pipe
- *    - Fundamental para conectar comando con pipe
- * 
- * 3. GESTIÓN DE DESCRIPTORES:
- *    - Cerrar descriptores no necesarios
- *    - Cada extremo del pipe debe cerrarse en el proceso correcto
- *    - Leaks de descriptores pueden causar deadlocks
- * 
- * 4. EXECVP vs EXEC FAMILY:
- *    - execvp() busca en PATH automáticamente
- *    - Usa array de argumentos (más seguro que system())
- *    - Reemplaza completamente la imagen del proceso
- * 
- * 5. TIPOS DE COMUNICACIÓN:
- *    - 'r': padre lee, hijo escribe (stdout del hijo → pipe → padre)
- *    - 'w': padre escribe, hijo lee (padre → pipe → stdin del hijo)
- *    - Entender la dirección del flujo de datos es crucial
  */
