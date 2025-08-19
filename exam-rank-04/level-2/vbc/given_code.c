@@ -4,7 +4,7 @@
 //read vbc.c and you will understand
 
 #include <stdio.h>
-#include <malloc.h>
+#include <stdlib.h>
 #include <ctype.h>
 
 typedef struct node {
